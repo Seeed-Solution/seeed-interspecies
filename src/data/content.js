@@ -352,3 +352,8 @@ export const EVENT_RECAPS = [
     linkedInterviewSlug: 'interspecies-internet-protocol',
   },
 ];
+
+// Addresses of withdrawn recaps, kept as redirects.
+export const RECAP_REDIRECTS = [
+  { id: 'recap-deep-bay-deployment', redirect: '/projects/tnc/' },
+];

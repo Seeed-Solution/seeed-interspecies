@@ -45,6 +45,8 @@
 
 8 个技术章节已撤下。旧地址 `/docs/hardware/` 和 `/docs/sensors/` 分别跳转到硬件页和传感器库。`firmware`、`networking`、`train-model`、`data-platform`、`faq`、`changelog` 的旧章节地址均跳转到 `/docs/`。跳转页不发送事件。
 
+后海湾复盘页已撤下，`/news/recaps/recap-deep-bay-deployment/` 跳转到 `/projects/tnc/`，跳转页不发送事件。
+
 自学工作坊已下线，`/docs/workshop/` 与 `/network/topics/field/bird/` 分别跳转到 `/docs/` 和 `/network/topics/field/`，跳转页不发送事件；`workshop_export` 及 `docs_workshop`、`workshop_record`、`workshop_project`、`news_workshop` 仅用于历史分析。社区活动 `/network/events/` 与全站活动 `/news/` 分属不同栏目。旧版地图书签会转到 `/network/data/`。旧路径 `/community/`、`/seeed-interspecies/` 和旧弹窗事件 `case_view`、`case_filter` 仅用于历史分析。新版项目热度按实际详情页到达统计。
 
 ## 行为事件

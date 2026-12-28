@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { calendarCells, calendarRange, shiftPeriod, matchesPeriod, matchesMode } from '../src/lib/calendar.js';
 import { EVENT_TYPES, SESSIONS, HIGHLIGHTS } from '../src/data/event-guide.js';
 import { ARCHIVE_ITEMS, ARCHIVE_FORMATS, ARCHIVE_TOPICS, FIELD_CLIPS } from '../src/data/event-archive.js';
-import { OUR_VIDEOS, TECHSMITH_KEYNOTE, MAKER_FAIRE_SHENZHEN, INTERVIEWS, EVENT_RECAPS, UPCOMING_EVENTS } from '../src/data/content.js';
+import { OUR_VIDEOS, TECHSMITH_KEYNOTE, MAKER_FAIRE_SHENZHEN, INTERVIEWS, EVENT_RECAPS, RECAP_REDIRECTS, UPCOMING_EVENTS } from '../src/data/content.js';
+import { PROJECT_BY_ID } from '../src/data/projects.js';
 import { COMMUNITY_EVENTS } from '../src/data/community-events.js';
 import { JOIN_REQUESTS } from '../src/data/join.js';
 import { selectHomeNews } from '../src/data/home-news.js';
@@ -119,4 +120,10 @@ test('the Deep Bay project and interview remain available without recap photogra
   assert.ok(!EVENT_RECAPS.some(item => item.linkedInterviewSlug === interview.slug));
   assert.ok(ARCHIVE_ITEMS.some(item => item.path === '/projects/tnc/'));
   assert.ok(ARCHIVE_ITEMS.some(item => item.path === '/news/interviews/tnc-deep-bay-wetland/'));
+});
+
+test('the withdrawn Deep Bay recap address redirects to the project and is not listed as a recap', () => {
+  assert.deepEqual(RECAP_REDIRECTS, [{ id: 'recap-deep-bay-deployment', redirect: '/projects/tnc/' }]);
+  assert.ok(PROJECT_BY_ID.tnc);
+  for (const { id } of RECAP_REDIRECTS) assert.ok(!EVENT_RECAPS.some(recap => recap.id === id));
 });
