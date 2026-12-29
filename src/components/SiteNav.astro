@@ -1,6 +1,7 @@
 ---
 import { NAV_ITEMS, JOIN_LINK, SITE_LINKS } from '../data/navigation.js';
 import { LANGS } from '../i18n/langs.js';
+import { SITE_REPOSITORY } from '../data/site.js';
 const { activeNav = 'home', overHero = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const href = (path) => `${base}${path}`;
@@ -60,7 +61,7 @@ const menuItems = SITE_LINKS.map(item => ({ ...item, href: href(item.path) }));
         <span data-en={JOIN_LINK.en} data-zh={JOIN_LINK.zh}>{JOIN_LINK.zh}</span>
       </a>
       <a
-        href="https://github.com/Seeed-Solution/Open-Datalogger-For-Interspecies"
+        href={SITE_REPOSITORY}
         target="_blank"
         rel="noopener"
         data-odl-cta="nav_github"
@@ -102,7 +103,7 @@ const menuItems = SITE_LINKS.map(item => ({ ...item, href: href(item.path) }));
     ))}
     <div class="flex items-center justify-between gap-3 mt-2 pt-3 border-t border-line">
       <a
-        href="https://github.com/Seeed-Solution/Open-Datalogger-For-Interspecies"
+        href={SITE_REPOSITORY}
         target="_blank"
         rel="noopener"
         class="link-go go"
