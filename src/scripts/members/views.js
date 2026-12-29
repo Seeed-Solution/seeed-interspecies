@@ -249,6 +249,10 @@ function editProfile(root, user, handleOnly = false) {
   }
 }
 export async function account(root,user) {
+  if (user.canManage && new URLSearchParams(location.search).get('manage') === 'members') {
+    const { management } = await import('./management.js');
+    return management(root);
+  }
   const intro = row(el('span','member-kicker mr-auto',['我的主页','My profile']));
   const status = message();
   const logout = button(['退出登录','Sign out'], async () => {
@@ -258,6 +262,7 @@ export async function account(root,user) {
   const actions = row(button(['编辑资料','Edit profile'],()=> editProfile(root,user)),
     link(['公开主页','Public profile'],profilePage(user.handle),secondary));
   if (user.role === 'admin') actions.append(link(['项目审核','Review projects'],page('review'), secondary));
+  if (user.canManage) actions.append(link(['用户管理','Manage members'],page('account','?manage=members'),secondary));
   intro.append(logout);
   actions.append(submitLink());
   const info = el('header','member-profile');
