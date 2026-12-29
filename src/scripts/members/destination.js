@@ -1,7 +1,7 @@
 import { TOPICS } from '../../data/community.js';
 import { GENERAL, destinationLabels, destinations, validDestination } from '../../lib/project-destination.js';
-import { page } from './client.js';
-import { button, el, link, message, notice, row } from './ui.js';
+import { api, page, tr } from './client.js';
+import { button, el, link, message, notice, report, row } from './ui.js';
 
 function option(value, label) {
   const node = el('option','',label);
@@ -136,4 +136,58 @@ export function reviewFilters(onChange) {
     onChange();
   };
   return {fields,read:()=>({theme:theme.value,scene:scene.value})};
+}
+
+// Moving a submission is separate from publishing or returning it.
+export function groupEditor(item, onDirty = () => {}) {
+  const box = el('section','grid gap-3');
+  const current = el('div');
+  const note = message();
+  const fields = el('div','review-filters');
+  const theme = el('select','select');
+  const scene = el('select','select');
+  for (const [select,label] of [[theme,['所属主题','Topic']],[scene,['关联场景','Scene']]]) {
+    const wrap = el('label','member-field');
+    wrap.append(el('span','',label),select);
+    fields.append(wrap);
+  }
+  for (const entry of destinations) theme.append(option(entry.id,[entry.zh,entry.en]));
+  const published = item.status === 'published';
+  const save = button(['保存分组','Save group'],async () => {
+    if (published && !confirm(tr('确认更改已发布项目的展示位置？','Move this published project?'))) return;
+    box.inert=true;
+    try {
+      const result=await api('/admin/projects/'+item.id+'/destination','POST',{
+        theme:theme.value,scene:scene.value,version:item.version,
+      });
+      Object.assign(item,result);
+      reset();
+      notice(note,published ? ['已更新公开展示位置。','Public listing updated.'] :
+        ['分组已保存，项目仍在审批中。','Group saved. The project is still in review.']);
+    } catch(error) { report(note,error); }
+    finally { box.inert=false; }
+  },'btn btn--secondary btn--sm');
+  const cancel = button(['还原选择','Reset'],reset,'link-go');
+  function update() {
+    const dirty=theme.value!==item.theme || scene.value!==item.scene;
+    save.disabled=!dirty;
+    cancel.hidden=!dirty;
+    onDirty(dirty);
+    notice(note,dirty ? ['请先保存分组或还原选择。','Save or reset the group selection first.'] : '');
+  }
+  function populate(value) {
+    sceneOptions(scene,theme.value,value,['不关联场景','No specific scene']);
+    scene.parentElement.hidden=scene.disabled;
+    update();
+  }
+  function reset() {
+    current.replaceChildren(destinationLine(item,{published}));
+    theme.value=item.theme;
+    populate(item.scene);
+  }
+  theme.onchange=()=>populate('');
+  scene.onchange=update;
+  box.append(current,fields,row(save,cancel),note);
+  reset();
+  return box;
 }

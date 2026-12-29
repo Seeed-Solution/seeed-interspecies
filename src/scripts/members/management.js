@@ -1,5 +1,6 @@
+import { groupEditor, destinationLine } from './destination.js';
 import { api, page, tr } from './client.js';
-import { el, link, button, row, message, notice, report, primary } from './ui.js';
+import { el, link, button, row, message, notice, report, primary, badge, projectPage, image } from './ui.js';
 
 const path = '/admin/members';
 const roles = { owner:['超级管理员','Owner'], reviewer:['审核员','Reviewer'], member:['普通会员','Member'] };
@@ -96,9 +97,53 @@ export async function management(root) {
         actions.append(button(verbs[action],()=>save({action,id},tr(...verbs[action])+' @'+login+'?'),'link-go'));
         item.append(actions);
       }
+      if (member.pending + member.published > 0) item.append(submissions(member));
+      else if (member.pending===0) details.append(el('span','member-hint',['暂无投稿','No submissions']));
       list.append(item);
     }
     content.replaceChildren(form,list,history);
   }
   try { draw(await api(path)); } catch(error) { report(status,error); }
+}
+
+function submissions(member) {
+  const panel=el('details','w-full min-w-0');
+  const title=el('summary','cursor-pointer font-semibold text-brand-deep',[
+    '查看投稿 · 待审核 '+member.pending+' · 已发布 '+member.published,
+    'View submissions · '+member.pending+' pending · '+member.published+' published',
+  ]);
+  const cards=el('div','grid gap-4 mt-4');
+  const note=message();
+  const more=button(['加载更多','Load more'],load,'link-go');
+  more.hidden=true;
+  let offset=0, started=false;
+  async function load(){
+    more.hidden=true;
+    notice(note,['正在读取投稿…','Loading submissions…']);
+    try {
+      const data=await api(path+'/'+member.id+'/projects?limit=10&offset='+offset);
+      for(const project of data.projects) {
+        const card=el('article','member-card grid gap-3 min-w-0');
+        const open=link('',projectPage(project.id),'flex items-center gap-4 min-w-0');
+        if(project.coverUrl) {
+          const cover=image(project.coverUrl);
+          cover.className='w-24 h-16 rounded-lg object-cover shrink-0';
+          open.append(cover);
+        }
+        open.append(el('h3','font-bold break-words min-w-0',project.title));
+        card.append(row(badge(project.status),link(['查看全文','Read submission'],projectPage(project.id),'link-go go')),
+          open,el('p','member-hint break-words',project.summary));
+        card.append(member.role==='owner' ? destinationLine(project,{published:project.status==='published'}) : groupEditor(project));
+        cards.append(card);
+      }
+      offset=data.nextOffset;
+      more.hidden=offset===null;
+      notice(note,cards.children.length?'':['暂无投稿','No submissions']);
+    } catch(error) { report(note,error); more.hidden=false; }
+  }
+  panel.ontoggle=()=>{
+    if(panel.open && !started){ started=true; load(); }
+  };
+  panel.append(title,cards,note,more);
+  return panel;
 }
