@@ -3,7 +3,7 @@ import { profileHandle } from '../../lib/profile-handle.js';
 import { el, link, button, control, image, row, avatar, message, report, notice, states, badge, primary,
   secondary, submitLink, projectPage, editPage, profilePage, back } from './ui.js';
 import { picker } from './photos.js';
-import { destinationLine, reviewFilters } from './destination.js';
+import { destinationLine, groupEditor, reviewFilters } from './destination.js';
 
 function banner(item, own) {
   const card = link('', projectPage(item.id),'member-banner hover-card media-zoom');
@@ -249,6 +249,10 @@ function editProfile(root, user, handleOnly = false) {
   }
 }
 export async function account(root,user) {
+  if (user.canManage && new URLSearchParams(location.search).get('manage') === 'members') {
+    const { management } = await import('./management.js');
+    return management(root);
+  }
   const intro = row(el('span','member-kicker mr-auto',['我的主页','My profile']));
   const status = message();
   const logout = button(['退出登录','Sign out'], async () => {
@@ -258,6 +262,7 @@ export async function account(root,user) {
   const actions = row(button(['编辑资料','Edit profile'],()=> editProfile(root,user)),
     link(['公开主页','Public profile'],profilePage(user.handle),secondary));
   if (user.role === 'admin') actions.append(link(['项目审核','Review projects'],page('review'), secondary));
+  if (user.canManage) actions.append(link(['用户管理','Manage members'],page('account','?manage=members'),secondary));
   intro.append(logout);
   actions.append(submitLink());
   const info = el('header','member-profile');
@@ -359,19 +364,16 @@ function moderation(item) {
       return;
     }
     if (action === 'unpublish' && !confirm(tr('确认下架此项目？','Unpublish this project?'))) return;
-    actions.inert = true;
+    card.inert = true;
     try {
       await api('/admin/projects/' + item.id + '/review','POST',{ action,note:input.value,version:item.version });
       location.replace(page('review','?done=' + action));
-    } catch (err) { report(status,err); actions.inert = false; }
+    } catch (err) { report(status,err); card.inert = false; }
   },style);
   if (item.status === 'pending') actions.append(decide('approve',['确认发布','Confirm publication'], primary),decide('return',['退回修改','Request changes'],secondary));
   else actions.append(decide('unpublish',['下架项目','Unpublish'],secondary));
-  card.append(el('h2','t-h3',['项目审核','Project review']),destinationLine(item,{published:item.status === 'published'}));
-  if (item.status === 'pending') card.append(el('p','member-hint',[
-    '请核对投稿去向。若主题或场景不符，请留言并退回作者修改。',
-    'Check the destination before publishing. If it does not fit, leave feedback and request changes.',
-  ]));
+  card.append(el('h2','t-h3',['项目审核','Project review']),
+    groupEditor(item, dirty => { for (const btn of actions.children) btn.disabled=dirty; }));
   card.append(wrap,actions,status);
   return card;
 }
@@ -385,7 +387,7 @@ export async function detail(root,id,user) {
   else back(root,['社区作品','Community projects']);
   if (item.status) {
     const panel = feedback(item);
-    if (item.status !== 'published') panel.append(destinationLine(item));
+    if (!admin && item.status !== 'published') panel.append(destinationLine(item));
     if (own && ['draft','returned'].includes(item.status)) panel.append(link(['继续编辑','Continue editing'],editPage(id),primary + ' mt-4'));
     if (own && item.status === 'pending') panel.append(el('p','mt-2',['已提交。通过审核后，项目会出现在你的公开主页和社区作品中。','Submitted. After approval your project will appear on your public profile and in the community.']));
     if (['pending','published'].includes(item.status)) {
