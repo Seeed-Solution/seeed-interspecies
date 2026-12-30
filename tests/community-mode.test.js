@@ -49,6 +49,14 @@ test('publication destinations cover editorial sections and validate project con
   assert.equal(destinationQuery({theme:'wetlands',scene:'buzzcam'}),'');
 });
 
+test('an older API only receives the original project destinations', async () => {
+  const {supportedDestinations, sections, destinations} = await import('../src/lib/project-destination.js');
+  const previous = supportedDestinations(false).map(t => t.id);
+  assert.ok(previous.includes('general') && previous.includes('insects') && previous.includes('field'));
+  for (const section of sections) assert.ok(!previous.includes(section.id));
+  assert.deepEqual(supportedDestinations(true), destinations);
+});
+
 test('project links accept public repository roots only', async () => {
   const {repositoryName} = await import('../src/lib/project-repository.js');
   assert.equal(repositoryName('https://github.com/Maker-1/field_kit.git/'),'Maker-1/field_kit');

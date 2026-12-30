@@ -1,4 +1,5 @@
-import { api, page, tr, media, explain } from './client.js';
+import { api, page, tr, media, explain, session } from './client.js';
+import { sections } from '../../lib/project-destination.js';
 import { profileHandle } from '../../lib/profile-handle.js';
 import { el, link, button, control, image, row, avatar, message, report, notice, states, badge, primary,
   secondary, submitLink, projectPage, editPage, profilePage, back } from './ui.js';
@@ -117,7 +118,8 @@ async function list(target, path, { own = false, admin = false, optional = false
   }
   await load(0);
 }
-export function mountFeed({theme = '', scene = ''} = {}) {
+export async function mountFeed({theme = '', scene = ''} = {}) {
+  if (sections.some(entry => entry.id === theme) && !(await session).contextualPublishing) return;
   const section = document.querySelector('#published-projects');
   const target = section.querySelector('[data-feed]');
   // A previous filter's request can still be in flight.

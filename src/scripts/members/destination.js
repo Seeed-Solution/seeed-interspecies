@@ -1,5 +1,5 @@
-import { sceneName, GENERAL, destinationLabels, destinations, validDestination } from '../../lib/project-destination.js';
-import { api, page, tr } from './client.js';
+import { sceneName, GENERAL, destinationLabels, destinations, supportedDestinations, validDestination } from '../../lib/project-destination.js';
+import { api, page, tr, contextualPublishing } from './client.js';
 import { button, el, link, message, notice, report, row } from './ui.js';
 
 function option(value, label) {
@@ -35,7 +35,9 @@ function sceneOptions(select, themeId, selected, allLabel) {
 }
 
 export function chooseDestination(initial, changed) {
-  let theme = validDestination(initial.theme,initial.scene) ? initial.theme : '';
+  const available = supportedDestinations(contextualPublishing);
+  const supported = available.some(entry => entry.id === initial.theme);
+  let theme = supported && validDestination(initial.theme,initial.scene) ? initial.theme : '';
   const box = el('section','member-card destination-picker');
   const heading = el('h2','t-h3',['投稿去向','Where to publish']);
   heading.id = 'destination-heading';
@@ -73,7 +75,7 @@ export function chooseDestination(initial, changed) {
     sceneField.hidden = scene.disabled;
     updateSummary();
   }
-  for (const entry of destinations) {
+  for (const entry of available) {
     const chip = button([entry.zh,entry.en],() => {
       if (theme === entry.id) return;
       theme = entry.id;
@@ -100,6 +102,10 @@ export function chooseDestination(initial, changed) {
   box.append(row(summary,toggle),settings);
   selectTheme(initial.scene);
   expand(!theme);
+  if (initial.theme && !supported) notice(note,[
+    '这个栏目暂未开放投稿。请选择其他去向，或稍后再试。',
+    'This section is not accepting submissions yet. Choose another destination or try again later.',
+  ]);
   function confirm() {
     if (theme) return true;
     expand(true);
@@ -123,7 +129,7 @@ export function reviewFilters(onChange) {
     field.append(el('span','',label),input);
     fields.append(field);
   }
-  theme.append(option('',['全部去向','All destinations']),...destinations.map(t=>option(t.id,[t.zh,t.en])));
+  theme.append(option('',['全部去向','All destinations']),...supportedDestinations(contextualPublishing).map(t=>option(t.id,[t.zh,t.en])));
   function resetScenes() {
     sceneOptions(scene,theme.value,'',['全部场景','All scenes']);
     scene.parentElement.hidden = scene.disabled;
@@ -154,7 +160,7 @@ export function groupEditor(item, onDirty = () => {}) {
     wrap.append(el('span','',label),select);
     fields.append(wrap);
   }
-  for (const entry of destinations) theme.append(option(entry.id,[entry.zh,entry.en]));
+  for (const entry of supportedDestinations(contextualPublishing)) theme.append(option(entry.id,[entry.zh,entry.en]));
   const published = item.status === 'published';
   const save = button(['保存分组','Save group'],async () => {
     if (published && !confirm(tr('确认更改已发布项目的展示位置？','Move this published project?'))) return;

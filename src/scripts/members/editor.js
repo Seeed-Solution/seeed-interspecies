@@ -1,4 +1,4 @@
-import { api, page, tr } from './client.js';
+import { api, page, tr, contextualPublishing } from './client.js';
 import { el, link, button, control, image, row, message, report, notice, primary, back, projectPage, editPage } from './ui.js';
 import { picker } from './photos.js';
 import { article, feedback } from './views.js';
@@ -120,7 +120,9 @@ export async function editor(root, id, user, githubReview) {
   sharesFiles.checked = !!(item.sharesFiles || item.github);
   choice.append(sharesFiles, el('span','',['关联代码、固件或图纸仓库','Link code, firmware or hardware designs']));
   const source = el('div','member-source');
-  const github = control(['GitHub 仓库链接（送审必填）','GitHub URL (required to submit)'],'github',item.github,500);
+  const github = control(contextualPublishing
+    ? ['GitHub 仓库链接（送审必填）','GitHub URL (required to submit)']
+    : ['GitHub 项目链接（选填）','GitHub repository (optional)'],'github',item.github,500);
   github.input.placeholder = 'https://github.com/owner/project';
   const create = link(['在 GitHub 新建仓库','Create a repository on GitHub'],'https://github.com/new','link-go go');
   create.target = '_blank';
@@ -133,9 +135,15 @@ export async function editor(root, id, user, githubReview) {
     source.hidden = github.input.disabled = !sharesFiles.checked;
     github.input.required = sharesFiles.checked;
   }
-  sharesFiles.onchange = showRepository;
-  showRepository();
-  side.append(choice,source,species.wrap,hardware.wrap,region.wrap,
+  if (contextualPublishing) {
+    sharesFiles.onchange = showRepository;
+    showRepository();
+    side.append(choice,source);
+  } else {
+    // The earlier API accepts a link, but not the sharesFiles field.
+    side.append(github.wrap);
+  }
+  side.append(species.wrap,hardware.wrap,region.wrap,
     el('p','member-hint',['请使用有权公开的照片，隐藏敏感物种的位置和个人信息。','Use photos you can publish. Omit sensitive locations and private details.']),
     el('p','member-hint',['支持 JPG、PNG、WebP。每张不超过 10 MB，含封面最多 12 张。','JPG, PNG or WebP. Up to 10 MB per image and 12 images including the cover.']));
   side.append(el('p','member-hint',githubReview
@@ -159,17 +167,17 @@ export async function editor(root, id, user, githubReview) {
         blocks.push({type:'video',url:url.href,caption});
       } else if (text) blocks.push({ type:'text', text });
     }
-    const repo = sharesFiles.checked ? github.input.value.trim() : '';
+    const repo = !contextualPublishing || sharesFiles.checked ? github.input.value.trim() : '';
     const name = repositoryName(repo);
     const speciesTags = species.input.value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
     if (speciesTags.some(s => s.length > 60) || speciesTags.length > 20) throw Error('invalid-species');
-    if (sharesFiles.checked && !name && (repo || submitting)) {
+    if (!name && (repo || (submitting && contextualPublishing && sharesFiles.checked))) {
       throw Error('invalid-repository');
     }
     return { ...destination.read(), title: title.input.value.trim(), summary: summary.input.value.trim(), blocks, coverId: coverId || null,
       github: name ? 'https://github.com/' + name : '', species: speciesTags,
       // Omit the new flag for ordinary stories on older API deployments.
-      ...(sharesFiles.checked || item.sharesFiles ? { sharesFiles: sharesFiles.checked } : {}),
+      ...(contextualPublishing && (sharesFiles.checked || item.sharesFiles) ? { sharesFiles: sharesFiles.checked } : {}),
       location: region.input.value.trim(), hardware: hardware.input.value.trim() };
   }
   function openPreview() {

@@ -9,6 +9,7 @@ export const media = path => origin + path;
 export const language = () => document.documentElement.lang.startsWith('zh') ? 0 : 1;
 export const tr = (zh, en) => [zh,en][language()];
 let memberId;
+export let contextualPublishing = false;
 export function api(path, method = 'GET', body) {
   return request(path,method,JSON.stringify(body),'application/json');
 }
@@ -36,6 +37,7 @@ async function request(path, method, body, contentType) {
 
 export const session = api('/session').then(data => {
   memberId = data.user?.id;
+  contextualPublishing = data.contextualPublishing === true;
   return data;
 }).catch(() => ({ offline: true }));
 

@@ -14,6 +14,11 @@ export const destinations = [
   { id: GENERAL, zh: '仅投社区作品', en: 'Community gallery only', scenes: [] },
 ];
 
+// Pages may roll out before the separately deployed API.
+export function supportedDestinations(contextualPublishing) {
+  return contextualPublishing ? destinations : destinations.filter(entry => !sections.includes(entry));
+}
+
 export function validDestination(theme, scene) {
   const target = destinations.find(t => t.id === theme);
   return !!target && (scene === '' || target.scenes.includes(scene));
