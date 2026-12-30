@@ -1,4 +1,6 @@
 ---
+import PublishedProjects from '../../components/community/PublishedProjects.astro';
+import { contributePath } from '../../lib/community-mode.js';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
@@ -18,7 +20,7 @@ const groups = [
 ---
 <BaseLayout title={{ en: 'Applications — Open Datalogger', zh: '应用案例 — Open Datalogger' }} activeNav="applications" contentGroup="applications"
   description={{ en: 'How field teams use water quality, weather, sound and image data, with proposals for new community applications.', zh: '野外团队如何使用水质、气象、声音与影像数据，以及社区提出的新应用设想。' }}
-  next={{ href: `${base}/join/?type=application`, en: 'Propose an application', zh: '提出应用方案', cta: 'next_application' }}>
+  next={{ href: base + contributePath('applications'), en: 'Propose an application', zh: '提出应用方案', cta: 'next_application' }}>
   <PageHeader variant="detail" photo="card-2-population"
     eyebrow={{ en: '04 · Applications', zh: '04 · 应用' }}
     title={{ en: 'What can field data tell us?', zh: '观测数据能回答哪些问题？' }}
@@ -60,7 +62,7 @@ const groups = [
                     </div>
                   </div>
                 ) : (
-                  <a href={`${base}${item.href}`} data-odl-cta={`application_${item.id}`} class="link-go go inline-block mt-5" data-en={item.action} data-zh={item.actionZh}>{item.actionZh}</a>
+                  <a href={base + contributePath('applications')} data-odl-cta={`application_${item.id}`} class="link-go go inline-block mt-5" data-en={item.action} data-zh={item.actionZh}>{item.actionZh}</a>
                 )}
               </div>
             </article>
@@ -77,4 +79,5 @@ const groups = [
       <a class="link-go go inline-block mt-4" href={`${base}/network/data/#directory`} data-odl-cta="application_sources" data-en="Browse data sources" data-zh="选择数据源">选择数据源</a>
     </div>
   </section>
+  <div class="max-w-7xl mx-auto px-5 sm:px-6"><PublishedProjects theme="applications" title={{ zh: '社区应用', en: 'Community applications' }} /></div>
 </BaseLayout>

@@ -1,8 +1,9 @@
-import { api, page, tr } from './client.js';
+import { api, page, tr, contextualPublishing } from './client.js';
 import { el, link, button, control, image, row, message, report, notice, primary, back, projectPage, editPage } from './ui.js';
 import { picker } from './photos.js';
 import { article, feedback } from './views.js';
 import { chooseDestination, destinationLine } from './destination.js';
+import { repositoryName } from '../../lib/project-repository.js';
 import { destinationFromQuery } from '../../lib/project-destination.js';
 
 export async function editor(root, id, user, githubReview) {
@@ -112,9 +113,37 @@ export async function editor(root, id, user, githubReview) {
   species.wrap.append(el('small','member-hint',['多个物种用逗号分隔','Separate species with commas']));
   const hardware = control(['使用的硬件','Hardware'],'hardware',item.hardware,240);
   const region = control(['所在地区','Region'],'location',item.location,120);
-  const github = control(['GitHub 项目链接','GitHub repository'],'github',item.github,500);
-  github.input.placeholder = 'https://github.com/';
-  side.append(species.wrap,hardware.wrap,region.wrap,github.wrap,
+  const choice = el('label','flex items-center gap-2 font-semibold cursor-pointer');
+  const sharesFiles = el('input','shrink-0 size-5 accent-brand-deep');
+  sharesFiles.type = 'checkbox';
+  sharesFiles.name = 'sharesFiles';
+  sharesFiles.checked = !!(item.sharesFiles || item.github);
+  choice.append(sharesFiles, el('span','',['关联代码、固件或图纸仓库','Link code, firmware or hardware designs']));
+  const source = el('div','member-source');
+  const github = control(contextualPublishing
+    ? ['GitHub 仓库链接（送审必填）','GitHub URL (required to submit)']
+    : ['GitHub 项目链接（选填）','GitHub repository (optional)'],'github',item.github,500);
+  github.input.placeholder = 'https://github.com/owner/project';
+  const create = link(['在 GitHub 新建仓库','Create a repository on GitHub'],'https://github.com/new','link-go go');
+  create.target = '_blank';
+  create.rel = 'noopener noreferrer';
+  source.append(el('p','member-hint',[
+    '先把文件放在自己或团队的公开 GitHub 仓库，再贴上链接。官网只读取仓库简介、编程语言和许可。',
+    'Upload files to your own or your team’s public GitHub repository first. We only read its description, language and license.',
+  ]),github.wrap,create);
+  function showRepository() {
+    source.hidden = github.input.disabled = !sharesFiles.checked;
+    github.input.required = sharesFiles.checked;
+  }
+  if (contextualPublishing) {
+    sharesFiles.onchange = showRepository;
+    showRepository();
+    side.append(choice,source);
+  } else {
+    // The earlier API accepts a link, but not the sharesFiles field.
+    side.append(github.wrap);
+  }
+  side.append(species.wrap,hardware.wrap,region.wrap,
     el('p','member-hint',['请使用有权公开的照片，隐藏敏感物种的位置和个人信息。','Use photos you can publish. Omit sensitive locations and private details.']),
     el('p','member-hint',['支持 JPG、PNG、WebP。每张不超过 10 MB，含封面最多 12 张。','JPG, PNG or WebP. Up to 10 MB per image and 12 images including the cover.']));
   side.append(el('p','member-hint',githubReview
@@ -124,7 +153,7 @@ export async function editor(root, id, user, githubReview) {
   form.append(destination.box,main,side,actions);
   root.append(form);
 
-  function read() {
+  function read(submitting = false) {
     const blocks = [];
     for (const box of body.children) {
       const text = box.querySelector('input,textarea').value.trim();
@@ -138,12 +167,17 @@ export async function editor(root, id, user, githubReview) {
         blocks.push({type:'video',url:url.href,caption});
       } else if (text) blocks.push({ type:'text', text });
     }
-    const repo = github.input.value.trim();
+    const repo = !contextualPublishing || sharesFiles.checked ? github.input.value.trim() : '';
+    const name = repositoryName(repo);
     const speciesTags = species.input.value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
     if (speciesTags.some(s => s.length > 60) || speciesTags.length > 20) throw Error('invalid-species');
-    if (repo && !/^https:\/\/github\.com\//i.test(repo)) throw Error('invalid-url');
+    if (!name && (repo || (submitting && contextualPublishing && sharesFiles.checked))) {
+      throw Error('invalid-repository');
+    }
     return { ...destination.read(), title: title.input.value.trim(), summary: summary.input.value.trim(), blocks, coverId: coverId || null,
-      github: repo, species: speciesTags,
+      github: name ? 'https://github.com/' + name : '', species: speciesTags,
+      // Omit the new flag for ordinary stories on older API deployments.
+      ...(contextualPublishing && (sharesFiles.checked || item.sharesFiles) ? { sharesFiles: sharesFiles.checked } : {}),
       location: region.input.value.trim(), hardware: hardware.input.value.trim() };
   }
   function openPreview() {
@@ -171,7 +205,7 @@ export async function editor(root, id, user, githubReview) {
     form.inert = true;
     notice(status,send ? ['正在送审…','Submitting…'] : ['正在保存…','Saving…']);
     try {
-      const data = read();
+      const data = read(send);
       if (send && !(data.title && data.summary && data.coverId && data.blocks.some(b => b.type === 'text'))) {
         throw Error('incomplete-project');
       }
@@ -179,6 +213,7 @@ export async function editor(root, id, user, githubReview) {
         await api('/projects','POST',data);
       id = result.id;
       version = result.version;
+      item.sharesFiles = result.sharesFiles;
       dirty = false;
       history.replaceState(null,'', editPage(id));
       if (send) {
@@ -189,7 +224,10 @@ export async function editor(root, id, user, githubReview) {
         notice(status,['草稿已保存','Draft saved']);
         status.append(' ',link(['查看草稿','View draft'],projectPage(id)));
       }
-    } catch (err) { report(status,err); }
-    finally { saving = false; form.inert = false; }
+    } catch (err) {
+      form.inert = false;
+      if (['invalid-repository','repository-not-public'].includes(err.message)) github.input.focus();
+      report(status,err);
+    } finally { saving = false; form.inert = false; }
   }
 }

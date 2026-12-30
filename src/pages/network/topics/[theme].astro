@@ -30,9 +30,8 @@ const network = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/network/';
       </div>
       <p class="t-body my-4" data-en={theme.description} data-zh={theme.descriptionZh}>{theme.descriptionZh}</p>
       <div class="flex items-center flex-wrap gap-x-5 gap-y-2 text-sm">
-        <a class="btn btn--primary" href={network+'write/?type=scene&theme='+theme.id} data-en="Add a scene" data-zh="新建场景">新建场景</a>
+        <a class="link-go" href={network+'write/?type=scene&theme='+theme.id} data-en="Add a scene" data-zh="新建场景">新建场景</a>
         <a class="link-go" href={network+'forum/?theme='+theme.id+'&compose=1'} data-en="Post" data-zh="发帖">发帖</a>
-        <a class="link-go" href={network+'write/?theme='+theme.id} data-en="Write a demo blog" data-zh="写 Demo 博客">写 Demo 博客</a>
       </div>
     </div>
   </header>

@@ -1,6 +1,5 @@
-import { TOPICS } from '../../data/community.js';
-import { GENERAL, destinationLabels, destinations, validDestination } from '../../lib/project-destination.js';
-import { api, page, tr } from './client.js';
+import { sceneName, GENERAL, destinationLabels, destinations, supportedDestinations, validDestination } from '../../lib/project-destination.js';
+import { api, page, tr, contextualPublishing } from './client.js';
 import { button, el, link, message, notice, report, row } from './ui.js';
 
 function option(value, label) {
@@ -14,7 +13,9 @@ export function destinationLine(item, { published = false, label = true } = {}) 
   if (label) line.append(el('strong','',published ? ['发布位置','Published in'] : ['投稿去向','Destination']));
   const { theme, scene } = item;
   if (published && validDestination(theme,scene)) {
-    const url = theme === GENERAL ? page('blog') : page('topics',theme + '/' + (scene ? scene + '/#entries' : '#published-projects'));
+    const path = destinations.find(t => t.id === theme)?.path;
+    const url = path ? import.meta.env.BASE_URL.replace(/\/+$/, '') + path + '#published-projects'
+      : theme === GENERAL ? page('blog') : page('topics',theme + '/' + (scene ? scene + '/#entries' : '#published-projects'));
     line.append(link(destinationLabels(item),url,'link-go'));
   } else line.append(el('span','',destinationLabels(item)));
   return line;
@@ -25,7 +26,7 @@ function sceneOptions(select, themeId, selected, allLabel) {
   const ids = destinations.find(t => t.id === themeId)?.scenes || [];
   select.replaceChildren(option('',allLabel));
   for (const id of ids) {
-    const topic = TOPICS.find(t => t.id === id);
+    const topic = sceneName(id);
     select.append(option(id,[topic.zh,topic.en]));
   }
   select.value = ids.includes(selected) ? selected : '';
@@ -34,7 +35,9 @@ function sceneOptions(select, themeId, selected, allLabel) {
 }
 
 export function chooseDestination(initial, changed) {
-  let theme = validDestination(initial.theme,initial.scene) ? initial.theme : '';
+  const available = supportedDestinations(contextualPublishing);
+  const supported = available.some(entry => entry.id === initial.theme);
+  let theme = supported && validDestination(initial.theme,initial.scene) ? initial.theme : '';
   const box = el('section','member-card destination-picker');
   const heading = el('h2','t-h3',['投稿去向','Where to publish']);
   heading.id = 'destination-heading';
@@ -54,14 +57,16 @@ export function chooseDestination(initial, changed) {
   summary.setAttribute('aria-live','polite');
   const read = () => ({theme,scene:scene.value});
   function updateSummary() {
+    summary.parentElement.hidden = !theme;
     summary.replaceChildren();
-    if (theme) summary.append(destinationLine(read(),{label:false}));
+    if (!theme) return;
+    summary.append(destinationLine(read()));
     summary.append(el('p','member-hint',theme === GENERAL ? [
-      '社区审核员确认发布后，项目会出现在「社区作品」和你的公开主页，不归入具体主题或场景。',
-      'After community review, your project appears in Community projects and on your public profile, without a theme or scene.',
+      '审核通过后展示在社区作品和你的公开主页。',
+      'After approval your project appears in the gallery and on your profile.',
     ] : [
-      '社区审核员确认发布后，项目会出现在「社区作品」和你的公开主页，也会收录到所选主题和场景。',
-      'After community review, your project appears in Community projects, on your public profile and in any selected theme and scene.',
+      '审核通过后，作品会出现在这里和你的公开主页。',
+      'After approval your project appears here and on your profile.',
     ]));
   }
   function selectTheme(selectedScene) {
@@ -70,7 +75,7 @@ export function chooseDestination(initial, changed) {
     sceneField.hidden = scene.disabled;
     updateSummary();
   }
-  for (const entry of destinations) {
+  for (const entry of available) {
     const chip = button([entry.zh,entry.en],() => {
       if (theme === entry.id) return;
       theme = entry.id;
@@ -86,20 +91,24 @@ export function chooseDestination(initial, changed) {
     updateSummary();
     changed();
   };
-  const other = row(el('span','member-hint',['想分享其他内容？','Sharing something else?']));
-  for (const [href,label] of [
-    [page('write'),['写 Demo 博客或新建场景','Write a demo blog or add a scene']],
-    [page('forum','?compose=1'),['去讨论区发帖','Start a discussion']],
-  ]) {
-    const action = link(label,href,'link-go go');
-    action.target = '_blank';
-    action.rel = 'noopener';
-    other.append(action);
+  const settings = el('div','grid gap-3');
+  const toggle = button('',() => expand(settings.hidden),'link-go');
+  function expand(open) {
+    settings.hidden = !open;
+    toggle.replaceChildren(el('span','',open ? ['收起','Close'] : ['更改','Change']));
+    toggle.setAttribute('aria-expanded',String(open));
   }
-  box.append(row(heading,required),choices,note,sceneField,summary,other);
+  settings.append(row(heading,required),choices,note,sceneField);
+  box.append(row(summary,toggle),settings);
   selectTheme(initial.scene);
+  expand(!theme);
+  if (initial.theme && !supported) notice(note,[
+    '这个栏目暂未开放投稿。请选择其他去向，或稍后再试。',
+    'This section is not accepting submissions yet. Choose another destination or try again later.',
+  ]);
   function confirm() {
     if (theme) return true;
+    expand(true);
     notice(note,['请选一个主题，或选择「仅投社区作品」。','Choose a theme or select Community gallery only.']);
     note.classList.add('is-error');
     choices.firstElementChild.focus({preventScroll:true});
@@ -120,7 +129,7 @@ export function reviewFilters(onChange) {
     field.append(el('span','',label),input);
     fields.append(field);
   }
-  theme.append(option('',['全部去向','All destinations']),...destinations.map(t=>option(t.id,[t.zh,t.en])));
+  theme.append(option('',['全部去向','All destinations']),...supportedDestinations(contextualPublishing).map(t=>option(t.id,[t.zh,t.en])));
   function resetScenes() {
     sceneOptions(scene,theme.value,'',['全部场景','All scenes']);
     scene.parentElement.hidden = scene.disabled;
@@ -151,7 +160,7 @@ export function groupEditor(item, onDirty = () => {}) {
     wrap.append(el('span','',label),select);
     fields.append(wrap);
   }
-  for (const entry of destinations) theme.append(option(entry.id,[entry.zh,entry.en]));
+  for (const entry of supportedDestinations(contextualPublishing)) theme.append(option(entry.id,[entry.zh,entry.en]));
   const published = item.status === 'published';
   const save = button(['保存分组','Save group'],async () => {
     if (published && !confirm(tr('确认更改已发布项目的展示位置？','Move this published project?'))) return;

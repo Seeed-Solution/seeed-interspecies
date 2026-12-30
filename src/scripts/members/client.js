@@ -9,6 +9,7 @@ export const media = path => origin + path;
 export const language = () => document.documentElement.lang.startsWith('zh') ? 0 : 1;
 export const tr = (zh, en) => [zh,en][language()];
 let memberId;
+export let contextualPublishing = false;
 export function api(path, method = 'GET', body) {
   return request(path,method,JSON.stringify(body),'application/json');
 }
@@ -36,6 +37,7 @@ async function request(path, method, body, contentType) {
 
 export const session = api('/session').then(data => {
   memberId = data.user?.id;
+  contextualPublishing = data.contextualPublishing === true;
   return data;
 }).catch(() => ({ offline: true }));
 
@@ -46,6 +48,11 @@ const messages = {
   'review-delivery-failed': ['私有仓库未确认收稿，修改已保存。请稍后重试或联系管理员。','The private repository did not confirm delivery. Your changes are saved. Retry later or contact an administrator.'],
   'invalid-handle': ['请输入 1–40 个汉字、英文字母或数字，首位之后可用点、下划线和连字符。','Use 1–40 Chinese characters, English letters or digits. Periods, underscores and hyphens are allowed after the first character.'],
   'handle-taken': ['这个主页地址已有人使用。','This profile address is taken.'],
+  'invalid-project-field': ['请联系管理员更新社区服务后重试。','Ask an administrator to update the community service before retrying.'],
+  'repository-changed': ['仓库资料在送审后有变，请退回作者核对并重新提交。','Repository details changed after submission. Return the post for a fresh review.'],
+  'repository-not-public': ['未找到公开仓库。请检查地址和可见性。','Public repository not found. Check the address and visibility.'],
+  'repository-unavailable': ['暂时无法核对 GitHub 仓库，内容已保留。请稍后重试。','Cannot verify the repository. Your content is saved. Please retry later.'],
+  'invalid-repository': ['请填写完整的仓库链接，例如 https://github.com/owner/project。只提交图文时请取消勾选。','Use a repository URL such as https://github.com/owner/project, or uncheck the option to share a story only.'],
   'invalid-url': ['请使用 HTTPS 地址，GitHub 链接须来自 github.com。','Use HTTPS links and a github.com URL for GitHub.'],
   'invalid-text': ['请检查字段长度。','Check the length of each field.'],
   'missing-text': ['请填写必填信息。','Please complete all required fields.'],

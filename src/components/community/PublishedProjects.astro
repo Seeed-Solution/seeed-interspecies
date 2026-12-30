@@ -1,9 +1,9 @@
 ---
 import { community } from '../../lib/community-mode.js';
-const { theme, scene = '' } = Astro.props;
+const { theme, scene = '', title } = Astro.props;
 ---
-{community.enabled && <div id="published-projects" data-theme={theme} data-scene={scene} hidden class="mt-6 scroll-mt-24">
-  {!scene && <h2 class="t-h3" data-zh="这个主题下的社区作品" data-en="Projects in this theme">这个主题下的社区作品</h2>}
+{community.enabled && <div id="published-projects" data-theme={theme} data-scene={scene} hidden class="my-8 scroll-mt-24">
+  {(title || !scene) && <h2 class="t-h3" data-zh={title?.zh || '这个主题下的社区作品'} data-en={title?.en || 'Projects in this theme'}>{title?.zh || '这个主题下的社区作品'}</h2>}
   <div data-feed></div>
 </div>}
 <script>

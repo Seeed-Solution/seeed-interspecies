@@ -1,4 +1,5 @@
-import { api, page, tr, media, explain } from './client.js';
+import { api, page, tr, media, explain, session } from './client.js';
+import { sections } from '../../lib/project-destination.js';
 import { profileHandle } from '../../lib/profile-handle.js';
 import { el, link, button, control, image, row, avatar, message, report, notice, states, badge, primary,
   secondary, submitLink, projectPage, editPage, profilePage, back } from './ui.js';
@@ -117,7 +118,8 @@ async function list(target, path, { own = false, admin = false, optional = false
   }
   await load(0);
 }
-export function mountFeed({theme = '', scene = ''} = {}) {
+export async function mountFeed({theme = '', scene = ''} = {}) {
+  if (sections.some(entry => entry.id === theme) && !(await session).contextualPublishing) return;
   const section = document.querySelector('#published-projects');
   const target = section.querySelector('[data-feed]');
   // A previous filter's request can still be in flight.
@@ -317,8 +319,18 @@ export function article(data) {
   if (data.publishedAt) node.append(destinationLine(data,{published:true}));
   const tags = row();
   for (const tag of [...data.species, data.hardware, data.location].filter(Boolean)) tags.append(el('span','member-badge',tag));
-  if (data.github) tags.append(link('GitHub',data.github,'link-go go'));
+  if (data.github) {
+    const repo = link('GitHub · ' + (data.repository?.name || data.github.replace('https://github.com/','')),data.github,'link-go go');
+    repo.target = '_blank';
+    repo.rel = 'noopener noreferrer';
+    tags.append(repo);
+  }
   node.append(tags);
+  if (data.repository) {
+    const { description,language,license } = data.repository;
+    const details = [language,license === 'NOASSERTION' ? '' : license,description].filter(Boolean);
+    if (details.length) node.append(el('p','member-hint',details.join(' · ')));
+  }
   for (const block of data.blocks) {
     if (block.type === 'text') node.append(el('p','member-body',block.text));
     else if (block.type === 'video') {

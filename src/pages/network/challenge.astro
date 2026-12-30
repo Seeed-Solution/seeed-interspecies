@@ -1,7 +1,9 @@
 ---
+import PublishedProjects from '../../components/community/PublishedProjects.astro';
 import CommunityLayout from '../../layouts/CommunityLayout.astro';
 import FieldChallenge from '../../components/community/FieldChallenge.astro';
 ---
-<CommunityLayout tab="challenge">
+<CommunityLayout tab="challenge" theme="field" scene="challenge">
   <FieldChallenge />
+  <PublishedProjects theme="field" scene="challenge" title={{ zh: '挑战作品', en: 'Challenge projects' }} />
 </CommunityLayout>

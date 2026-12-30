@@ -1,4 +1,6 @@
 ---
+import PublishedProjects from '../../components/community/PublishedProjects.astro';
+import { contributePath } from '../../lib/community-mode.js';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import FigMarkers from '../../components/FigMarkers.astro';
@@ -56,7 +58,8 @@ for (const lv of linkVideos) if (lv.posterKey) lv.poster = (await getImage({ src
 const startLinks = [
   { href: href(`/docs/${quickStart.slug}/`), title: { en: quickStart.title, zh: quickStart.titleZh }, line: { en: quickStart.summary, zh: quickStart.summaryZh }, cta: 'hardware_start_quick' },
   { href: href('/hardware/sensors/'), title: { en: 'Sensor library', zh: '传感器库' }, line: { en: 'Compare interfaces and find sensors tested in field projects.', zh: '对照接口，查找在项目中验证过的传感器。' }, cta: 'hardware_start_sensors' },
-  { href: href('/join/?type=early'), title: { en: 'Apply for early access or hardware sponsorship', zh: '申请早期试用或硬件赞助' }, line: { en: 'Tell us what you want to observe, even if you have not picked a device yet.', zh: '还没选好设备也可以申请，先告诉我们想记录什么。' }, cta: 'hardware_early' },
+  { href: 'mailto:sustainability@seeed.cc?subject=Open%20Datalogger%20hardware%20trial', title: { en: 'Email us about trials or sponsorship', zh: '邮件申请试用或硬件赞助' }, line: { en: 'Tell us what you want to observe, even if you have not picked a device yet.', zh: '还没选好设备也可以申请，先告诉我们想记录什么。' }, cta: 'hardware_early' },
+  { href: href(contributePath('hardware')), title: { en: 'Share a build', zh: '分享硬件方案' }, line: { en: 'Show your setup or a sensor you connected.', zh: '展示你搭建的设备，或分享传感器接入经验。' }, cta: 'hardware_contribute' },
   { href: GITHUB, title: { en: 'Browse Open Datalogger on GitHub', zh: '在 GitHub 浏览 Open Datalogger' }, line: { en: 'Join an active open-source challenge or contribute hardware and firmware improvements.', zh: '参与现有开源课题，或为硬件与固件提交改进。' }, cta: 'hardware_start_github', external: true },
 ];
 ---
@@ -360,4 +363,5 @@ const startLinks = [
       </div>
     </div>
   </section>
+  <div class="max-w-7xl mx-auto px-5 sm:px-6"><PublishedProjects theme="hardware" title={{ zh: '社区硬件方案', en: 'Community builds' }} /></div>
 </BaseLayout>

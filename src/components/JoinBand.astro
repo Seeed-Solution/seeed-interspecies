@@ -29,8 +29,8 @@ const paths = [
       zh: '说说你想观察什么、在哪里部署。还没选好传感器，也可以申请。',
     },
     links: [
-      { href: href('/join/?type=early'), en: 'Early access & sponsorship', zh: '试用与赞助申请', cta: 'join_band_early' },
-      { href: href('/network/write/'), en: 'Write a demo blog', zh: '撰写试用博客', cta: 'join_demo_blog' },
+      { href: href('/hardware/#start'), en: 'Early access & sponsorship', zh: '试用与赞助申请', cta: 'join_band_early' },
+      { href: href('/hardware/sensors/'), en: 'Choose a sensor', zh: '选传感器', cta: 'join_band_sensors' },
     ],
   },
   {
@@ -41,8 +41,8 @@ const paths = [
       en: 'Share your fieldwork with photos and notes. Approved projects appear in the community and on your profile.',
       zh: '用图片和文字记录观测过程。审核通过后，项目会展示在社区作品和你的个人主页。',
     } : {
-      en: 'Send us your research question and project plan by email. We can help you find suitable hardware.',
-      zh: '通过邮件分享你的研究问题和项目计划，我们帮你寻找合适的硬件。',
+      en: 'Share your project publicly with the community on GitHub Discussions.',
+      zh: '在 GitHub Discussions 公开分享你的项目。',
     },
     links: [
       { href: href(community.projectPath), en: 'Describe your project', zh: '填写项目信息', cta: 'join_submit_project' },
@@ -87,7 +87,7 @@ const paths = [
         <h2 class="t-h2 text-ink m-0" data-en="Where will you start?" data-zh="从哪里开始？">从哪里开始？</h2>
         <p class="text-sm text-muted leading-relaxed mt-6 mb-0 max-w-sm" data-en="Register a source, request access or propose a new use for field data." data-zh="已有观测数据或应用想法？可以登记数据源、申请访问或提议合作。">已有观测数据或应用想法？可以登记数据源、申请访问或提议合作。</p>
         <div class="flex flex-wrap gap-3 mt-5 text-sm">
-          <a href={href('/join/')} class="btn btn--primary go" data-en="All ways to participate" data-zh="全部参与方式">全部参与方式</a>
+          <a href={href('/join/')} class="btn btn--primary go" data-en="Find a project or theme" data-zh="按项目或主题参与">按项目或主题参与</a>
           <a href="https://www.facebook.com/seeedstudiosz/" target="_blank" rel="noopener" data-odl-cta="join_follow_facebook" class="btn btn--secondary go" data-en="Follow on Facebook" data-zh="在 Facebook 关注">在 Facebook 关注</a>
           <a href={href('/network/topics/')} data-odl-cta="join_band_topics" class="btn btn--secondary go" data-en="Follow a topic" data-zh="关注感兴趣的主题">关注感兴趣的主题</a>
         </div>

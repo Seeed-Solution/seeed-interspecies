@@ -2,30 +2,11 @@
 
 生产域名为 `opendatalogger.tech`，GA4 属性为 `Open Datalogger Web`（`560789860`），衡量 ID 为 `G-DS2CF25J1Y`。新版网站主动发送的事件统一带 `tracking_version=odl_v2`。查看改版后的行为时，先按这个版本筛选，再按页面路径、事件名和参与类型拆分。
 
-**参与意向按请求打开邮箱的会话数统计。** GA4 已将 `join_email_open` 设为关键事件，按每次会话一次计数。访客可以在同一会话内多次尝试打开邮箱，事件次数会相应增加。实际发件、团队收件、报名确认和项目获批需要分别以邮件或业务记录核实。
-
 ## 参与路径
 
-| 节点 | 事件 | 触发条件 |
-| --- | --- | --- |
-| 点击参与入口 | `join_click` | 点击站内指向 `/join/` 的链接。带上入口的 `cta_id`，未标记的入口用 `join_link` |
-| 参与页初始化 | `join_view` | 页面确定当前表单类型，包含直接访问及从外部链接进入 |
-| 更换参与方式 | `join_select` | 访客通过桌面按钮或移动端选择框切换到另一类型 |
-| 开始填写 | `join_start` | 首次在表单中输入非空值，每次页面加载、每种类型各记一次 |
-| 生成草稿 | `join_preview` | 通过校验并生成预览。切换语言刷新预览时跳过计数 |
-| 成功复制正文 | `join_copy` | 浏览器确认写入剪贴板。仅复制、复制并打开邮箱两个按钮共用此事件 |
-| 请求打开邮箱 | `join_email_open` | 复制成功后请求打开邮箱，`cta_id=join_open`。直接点击预览中的收件人地址，`cta_id=join_recipient` |
+参与页介绍如何观察、交流、投稿和参加活动。用 `join_click` 跟踪参与入口，用 `cta_click` 的 `join_community`、`join_events`、`project_contribute`、`community_submit` 等标识区分点击。投稿和审核结果以社区后台的状态为准。联系邮箱不代表已经投稿。
 
-这些事件都带 `join_type`。点击无类型或类型无效的入口时，`join_click` 记为 `general`，进入表单后 `join_view` 使用默认类型 `early`。类型由 `src/data/join.js` 定义。
-
-| 类型 | 意向 | 类型 | 意向 |
-| --- | --- | --- | --- |
-| `early` | 早期试用与硬件赞助 | `sensor` | 提出传感器需求 |
-| `project` | 提交新项目 | `contribute` | 参与已有项目 |
-| `node` | 登记数据源 | `access` | 申请访问或订阅 |
-| `application` | 提出应用方案 | `event` | 报名或主办活动 |
-
-看板按各节点独立统计触发会话。访客能直接进入参与页、切换类型、手动复制或直接点击收件人。不同节点、不同类型的会话可能重叠。看板还通过 GA4 Data API 的 `runFunnelReport` 查询封闭漏斗，统计依次完成参与页初始化、开始填写、生成草稿、请求打开邮箱的活跃用户。允许跨会话、切换参与类型和穿插其他动作。
+旧版邮件表单的 `join_view`、`join_select`、`join_start`、`join_preview`、`join_copy` 和 `join_email_open` 只用于历史查询。旧链接按 `src/data/join.js` 返回对应栏目。
 
 ## 栏目与路径
 
@@ -107,7 +88,7 @@
 | 项目与社区 | `projects_submit`、`project_contact`、`project_contribute`、`orgs_join`、`org_contact`、`community_write`（历史）、`community_submit`、`network_map`、`network_register`、`source_access` |
 | 应用与文档 | `applications_ideas`、`application_city`、`application_shelter`、`application_sources`、`notes_topics`、`docs_quick_start`、`docs_chapter`、`docs_literature`、`docs_paper_source`、`docs_paper_cite` |
 | 活动 | `news_highlight`、`news_keynote`、`news_upcoming`、`news_host`、`news_event_form`、`news_register`、`news_project`、`news_node` |
-| 参与与下一步 | `join_quick_start`、`join_demo_blog`、`join_band_early`、`join_submit_project`、`join_band_docs`（后三项的精简版加 `_compact`）、`join_compact_email`、`join_band_replicate_github`、`join_follow_facebook`、`join_band_topics`、`next_projects`、`next_network`、`next_application`、`next_host` |
+| 参与与下一步 | `join_community`、`join_events`、`join_band_early`、`join_submit_project`、`join_band_docs`（后三项的精简版加 `_compact`）、`join_compact_email`、`join_band_replicate_github`、`join_follow_facebook`、`join_band_topics`、`next_projects`、`next_network`、`next_application`、`next_host` |
 
 ## GA4 配置与核验
 
@@ -118,5 +99,5 @@
 - 自定义事件只传固定枚举、站点内容 ID 和必要的统计参数。页面地址仅保留路径及通过格式校验的 `utm_source`、`utm_medium`、`utm_campaign`、`utm_id`、`utm_content`、`gclid`。来源页移除查询和片段。禁止传入联系方式、草稿、搜索词、精确坐标、观测记录、完整邮件或 GitHub 投稿链接。
 
 1. 本地执行 `npm run build` 和 `npm run preview`，在开发者工具检查 `window.dataLayer`。首次加载应有一条主动发送的 `page_view`，核对标题、栏目、语言和版本。切换界面语言应新增一条 `language_switch`。
-2. 分别从地图和列表进入项目，核对 `project_click` 的来源和详情页的 `project_view`。在参与页使用测试数据，检查校验失败、生成预览、复制失败和直接点击收件人四种路径。核对事件参数中只出现约定的字段。
+2. 分别从地图和列表进入项目，核对 `project_click` 的来源和详情页的 `project_view`。从参与指南分别前往社区和活动日历，核对 `join_community` 和 `join_events`。核对事件参数中只出现约定的字段。
 3. 发布后在 GA4 实时报告或启用调试的 DebugView 核对事件。筛选或切换标签时留意重复浏览。标准报表完成处理后，手动刷新看板，核对数据日期、`errors`、各时间窗的事件数和触发会话数。
