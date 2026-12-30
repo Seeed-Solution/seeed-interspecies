@@ -88,7 +88,6 @@ function trackLink(link) {
     track('calendar_download', { content_id: link.closest('[data-series]')?.id });
     return;
   }
-  if (link.id === 'join-recipient') return;
   if (link.matches('[data-link]')) {
     track('cta_click', { cta_id: 'community_resource' });
     return;

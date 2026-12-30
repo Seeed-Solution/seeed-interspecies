@@ -1,7 +1,9 @@
 ---
+import PublishedProjects from '../../components/community/PublishedProjects.astro';
 import CommunityLayout from '../../layouts/CommunityLayout.astro';
 import CommunityEvents from '../../components/community/CommunityEvents.astro';
 ---
-<CommunityLayout tab="events">
+<CommunityLayout tab="events" theme="field" scene="events">
   <CommunityEvents />
+  <PublishedProjects theme="field" scene="events" title={{ zh: '社区活动成果', en: 'Community event projects' }} />
 </CommunityLayout>

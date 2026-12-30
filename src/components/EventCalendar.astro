@@ -17,7 +17,7 @@ const views = [
     <div role="group" aria-labelledby="calendar-title" class="views" hidden>
       {views.map(v => <button type="button" class="chip" aria-pressed={String(v.key === 'month')} data-view={v.key} data-zh={v.zh} data-en={v.en}>{v.zh}</button>)}
     </div>
-    <a class="btn btn--primary btn--sm" href={base + '/join/?type=event&event=host'} data-odl-cta="news_host">
+    <a class="btn btn--primary btn--sm" href={'mailto:sustainability@seeed.cc?subject=Open%20Datalogger%20event%20proposal'} data-odl-cta="news_host">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
       <span data-zh="申请主办" data-en="Host an event">申请主办</span>
     </a>
@@ -92,9 +92,8 @@ const views = [
             <>
               <div data-registration hidden>
                 <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4">
-                  <a href={base + '/join/?type=event&event=' + ev.id} class="btn btn--primary btn--sm go" data-odl-cta="news_event_form" data-zh="填写报名信息" data-en="Register">填写报名信息</a>
+                  {ev.registerUrl && <a href={ev.registerUrl} class="btn btn--primary btn--sm go" data-odl-cta="news_register" data-zh="报名参加" data-en="Register">报名参加</a>}
                   <a href={calendarFile(ev)} download={ev.id + '.ics'} class="link-go text-sm" data-zh="加入日历 (.ics)" data-en="Add to calendar (.ics)">加入日历 (.ics)</a>
-                  <a href={ev.registerUrl} data-odl-cta="news_register" class="link-go text-sm" data-en="Register by email" data-zh="邮件报名">邮件报名</a>
                 </div>
               </div>
               <div data-ended hidden class="text-sm mt-3">

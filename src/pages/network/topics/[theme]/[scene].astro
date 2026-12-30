@@ -27,7 +27,6 @@ const project = PROJECT_BY_ID[scene.id];
 const source = base + (scene.path || `/projects/${scene.id}/`);
 const other = TOPICS.find(t=>t.id===theme.scenes[(theme.scenes.indexOf(scene.id)+1)%theme.scenes.length]);
 const query = `?theme=${theme.id}&scene=${scene.id}`;
-const write = network + 'write/' + query;
 const submit = base + community.sharePath + query;
 const tabs = [
   { id:'brief', zh:'场景任务', en:'Brief' },
@@ -86,7 +85,7 @@ const explanations = [
           <div class="flex flex-wrap gap-5 items-center">
             <a class="link-go go" href={source} data-en={project?'Read the project':'Open the activity'} data-zh={project?'查看项目方法':'参加相关活动'}>{project?'查看项目方法':'参加相关活动'}</a>
             <a class="link-go go" href={base+'/hardware/sensors/'} data-en="Sensor library" data-zh="传感器库">传感器库</a>
-            <a class="link-go go" href={base+'/join/?type=early'} data-zh="申请硬件试用" data-en="Apply for a demo kit">申请硬件试用</a>
+            <a class="link-go go" href={base+'/hardware/#start'} data-zh="申请硬件试用" data-en="Apply for a demo kit">申请硬件试用</a>
           </div>
         </section>
         <section class="panel" id="evidence" data-panel>
@@ -98,7 +97,7 @@ const explanations = [
               <span data-zh={item.zh} data-en={item.en}>{item.zh}</span>
             </label>
           ))}
-          <a class="btn btn--primary go mt-5" href={write} data-zh="写 Demo 博客" data-en="Write a demo blog">写 Demo 博客</a>
+          <a class="btn btn--primary go mt-5" href={submit} data-zh="提交作品" data-en="Contribute a project">提交作品</a>
         </section>
         <section class="panel" id="entries" data-panel>
           <h2 class="t-h3" data-zh="这个场景下的社区作品" data-en="Contributions to this challenge">这个场景下的社区作品</h2>

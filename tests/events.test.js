@@ -6,7 +6,6 @@ import { ARCHIVE_ITEMS, ARCHIVE_FORMATS, ARCHIVE_TOPICS, FIELD_CLIPS } from '../
 import { OUR_VIDEOS, TECHSMITH_KEYNOTE, MAKER_FAIRE_SHENZHEN, INTERVIEWS, EVENT_RECAPS, RECAP_REDIRECTS, UPCOMING_EVENTS } from '../src/data/content.js';
 import { PROJECT_BY_ID } from '../src/data/projects.js';
 import { COMMUNITY_EVENTS } from '../src/data/community-events.js';
-import { JOIN_REQUESTS } from '../src/data/join.js';
 import { selectHomeNews } from '../src/data/home-news.js';
 import { videoSource } from '../src/lib/media.js';
 
@@ -103,14 +102,14 @@ test('both calendars show both days of Maker Faire Shenzhen as a recorded event'
   assert.doesNotMatch([TECHSMITH_KEYNOTE.title, TECHSMITH_KEYNOTE.titleZh, HIGHLIGHTS[0].en, HIGHLIGHTS[0].zh].join(' '), /techsmith/i);
 });
 
-test('removed events stay out of the banners, calendars, archive and registration form', () => {
-  const options = JOIN_REQUESTS.event.fields.find(field => field.param === 'event').options;
+test('removed events stay out of the banners, calendars, archive and registration links', () => {
+  const options = SESSIONS.filter(e => !e.recap && e.registerUrl);
   const removed = ['fab26-interspecies-track', 'forest-hackathon-2027', 'field-workshop-shenzhen-2026', 'recap-deep-bay-deployment'];
   for (const list of [HIGHLIGHTS, SESSIONS, COMMUNITY_EVENTS, ARCHIVE_ITEMS, options, UPCOMING_EVENTS, EVENT_RECAPS]) {
     assert.ok(!list.some(item => removed.includes(item.id)));
   }
   assert.ok(!options.some(item => item.id === MAKER_FAIRE_SHENZHEN.id));
-  assert.ok(options.some(item => item.id === 'host'));
+  assert.ok(options.every(item => UPCOMING_EVENTS.some(e => e.id === item.id)));
 });
 
 test('the Deep Bay project and interview remain available without recap photographs', () => {

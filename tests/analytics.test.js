@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { JOIN_REQUESTS } from '../src/data/join.js';
+import { LEGACY_JOIN } from '../src/data/join.js';
 
 const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
 const bootstrap = layout.match(/<script is:inline define:vars=[^>]+>([\s\S]*?)<\/script>/)[1];
@@ -70,7 +70,7 @@ test('join entries allow the defined types and exclude local skip links and mail
   click('#main');
   click('mailto:private@example.org?subject=private');
   assert.equal(events('join_click').length, 0);
-  for (const type of Object.keys(JOIN_REQUESTS)) {
+  for (const type of Object.keys(LEGACY_JOIN)) {
     click('/join/?type=' + type);
     assert.equal(events('join_click').at(-1).join_type, type);
   }

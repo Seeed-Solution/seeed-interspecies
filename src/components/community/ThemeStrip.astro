@@ -1,4 +1,5 @@
 ---
+import { community } from '../../lib/community-mode.js';
 import { Picture } from 'astro:assets';
 import { THEMES } from '../../data/themes.js';
 import { TOPICS } from '../../data/community.js';
@@ -10,7 +11,7 @@ import Icon from './Icon.astro';
 const { theme, following = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const topics = base + '/network/topics/';
-const write = base + '/network/write/?theme=';
+const write = base + community.sharePath + '?theme=';
 ---
 
 {!theme ? (
@@ -48,7 +49,7 @@ const write = base + '/network/write/?theme=';
         <div class="w-full flex items-center flex-wrap gap-x-5 text-sm">
           <a class="link-go" href={base+'/network/write/?type=scene&theme='+theme.id} data-en="Add a scene" data-zh="新建场景">新建场景</a>
           <a class="link-go" href={base+'/network/forum/?theme='+theme.id+'&compose=1'} data-en="Post" data-zh="发帖">发帖</a>
-          <a class="link-go" href={write+theme.id} data-en="Write a demo blog" data-zh="写 Demo 博客">写 Demo 博客</a>
+          <a class="link-go" href={write+theme.id} data-en="Contribute" data-zh="提交贡献">提交贡献</a>
         </div>
       </header>
     ) : null}
@@ -79,7 +80,7 @@ const write = base + '/network/write/?theme=';
           </div>
           <div class="actions flex items-center flex-wrap gap-x-5 gap-y-1 text-sm">
             <a href={path} class="link-go go" data-en="Take part" data-zh="参与挑战">参与挑战</a>
-            <a href={write+theme.id+'&scene='+id} class="link-go" data-en="Write a demo blog" data-zh="写 Demo 博客">写 Demo 博客</a>
+            <a href={write+theme.id+'&scene='+id} class="link-go" data-en="Contribute" data-zh="提交贡献">提交贡献</a>
             {!following && <a class="link" href={base+(scene.path || '/projects/'+id+'/')}
               data-en={scene.path ? 'View activity' : 'Research project'} data-zh={scene.path ? '查看活动' : '研究项目'}>{scene.path ? '查看活动' : '研究项目'}</a>}
           </div>

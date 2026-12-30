@@ -9,9 +9,9 @@ const view = root.dataset.workspace;
 const query = new URLSearchParams(location.search);
 const id = query.get('id') || '';
 const dest = query.get('next');
-// Old links and stored OAuth attempts may carry next=submit. New projects
-// are always started explicitly from the signed-in profile.
-const targets = ['review', 'account', 'project'];
+// A normal sign-in opens the profile. Only an explicit contribution returns
+// to the editor, with a validated destination and no user-provided redirect URL.
+const targets = ['review', 'account', 'project', 'submit'];
 const loginErrors = new Map([
   ['github-not-allowed', ['当前 GitHub 账号不在内测名单中，请使用受邀账号登录。', 'This GitHub account is not on the pilot list. Please sign in with an invited account.']],
   ['account-disabled', ['账号已停用，请联系管理员。', 'This account has been disabled. Contact the administrator.']],
@@ -28,14 +28,15 @@ const loginErrors = new Map([
 
 function destination(next) {
   const target = targets.includes(next.name) ? next.name : 'account';
-  if (target === 'account') return page(target,destinationQuery(next));
+  if (target === 'submit' && /^[a-f0-9-]{36}$/.test(next.id || '')) return page(target,'?id=' + next.id);
+  if (target === 'account' || target === 'submit') return page(target,destinationQuery(next));
   return page(target, next.id && target === 'project' ? '?id=' + encodeURIComponent(next.id) : '');
 }
 function goToLogin() {
-  const next = new URLSearchParams({ next: view === 'submit' ? 'account' : view });
+  const next = new URLSearchParams({ next: view });
   const lang = query.get('lang');
   if (lang === 'zh' || lang === 'en') next.set('lang',lang);
-  if (id && view === 'project') next.set('id', id);
+  if (id && ['project','submit'].includes(view)) next.set('id', id);
   if (view === 'submit' && !id) {
     const {theme,scene} = destinationFromQuery(query);
     if (theme) next.set('theme',theme);

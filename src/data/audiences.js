@@ -13,7 +13,7 @@ export const AUDIENCES = [
     goal: { zh: '申请硬件试用，搭建自己的观测设备', en: 'Apply for hardware and build a field device' },
     prompt: { zh: '你的第一台记录仪要采集什么？', en: 'What will your first logger record?' },
     intro: { zh: '从声音、影像或环境读数中选一个目标，搭配传感器，试着采集第一组样本。', en: 'Select a sensor for sound, images or habitat readings, then collect your first sample.' },
-    primary: { zh: '申请硬件试用', en: 'Apply for hardware', path: '/join/?type=early' },
+    primary: { zh: '申请硬件试用', en: 'Apply for hardware', path: '/hardware/#start' },
     secondary: { zh: '选观测设备', en: 'Explore hardware', path: '/hardware/' },
   },
   {

@@ -1,16 +1,15 @@
 ---
-import { community } from '../lib/community-mode.js';
+import { community, contributePath } from '../lib/community-mode.js';
 import BaseLayout from './BaseLayout.astro';
 import Icon from '../components/community/Icon.astro';
 import { PROJECTS } from '../data/projects.js';
 import { ORG_BY_ID } from '../data/organizations.js';
 import { THEMES, themeForScene } from '../data/themes.js';
 import { TOPICS } from '../data/community.js';
-import { destinationQuery } from '../lib/project-destination.js';
 
-const { tab, theme } = Astro.props;
+const { tab, theme, scene } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
-const shareUrl = base + community.sharePath + destinationQuery({theme});
+const shareUrl = base + contributePath(theme,scene);
 const tabs = [
   { id:'home', zh:'发现', en:'Discover' },
   { id:'topics', zh:'主题与场景', en:'Topics' },

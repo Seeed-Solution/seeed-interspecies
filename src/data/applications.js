@@ -28,7 +28,7 @@ export const APPLICATIONS = [
     inputs: 'Urban bird surveys + flower visits', inputsZh: '城市鸟类调查数据 + 昆虫访花次数',
     body: 'Volunteers could survey the same parks for equal periods, recording birds and flower visits. Comparing counts per hour could help park teams choose places for repeat surveys.',
     bodyZh: '志愿者可以约好在同一片绿地、同一时段分别记录鸟类和昆虫访花次数。将记录换算为每小时的观察次数，帮助公园团队挑选下一轮复查地点。',
-    href: '/join/?type=application', action: 'Propose a trial', actionZh: '提出试验方案',
+    action: 'Propose a trial', actionZh: '提出试验方案',
   },
   {
     id: 'shelter', photo: 'case-lifescience', category: 'Animal care', categoryZh: '动物照护',
@@ -36,6 +36,6 @@ export const APPLICATIONS = [
     inputs: 'Local rainfall + shelter humidity', inputsZh: '当地降雨量 + 庇护点湿度',
     body: 'Care teams could pair rainfall records with indoor humidity to flag shelters that stay damp after rain. A volunteer would check the bedding on site and log the result before setting any alert threshold.',
     bodyZh: '照护团队可以对照附近的降雨记录和窝内湿度，找出雨后长时间潮湿的庇护点。志愿者到场查看垫料并记录结果，再根据现场情况讨论提醒阈值。',
-    href: '/join/?type=application', action: 'Propose a trial', actionZh: '提出试验方案',
+    action: 'Propose a trial', actionZh: '提出试验方案',
   },
 ];

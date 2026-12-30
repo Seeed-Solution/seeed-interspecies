@@ -317,8 +317,18 @@ export function article(data) {
   if (data.publishedAt) node.append(destinationLine(data,{published:true}));
   const tags = row();
   for (const tag of [...data.species, data.hardware, data.location].filter(Boolean)) tags.append(el('span','member-badge',tag));
-  if (data.github) tags.append(link('GitHub',data.github,'link-go go'));
+  if (data.github) {
+    const repo = link('GitHub · ' + (data.repository?.name || data.github.replace('https://github.com/','')),data.github,'link-go go');
+    repo.target = '_blank';
+    repo.rel = 'noopener noreferrer';
+    tags.append(repo);
+  }
   node.append(tags);
+  if (data.repository) {
+    const { description,language,license } = data.repository;
+    const details = [language,license === 'NOASSERTION' ? '' : license,description].filter(Boolean);
+    if (details.length) node.append(el('p','member-hint',details.join(' · ')));
+  }
   for (const block of data.blocks) {
     if (block.type === 'text') node.append(el('p','member-body',block.text));
     else if (block.type === 'video') {
