@@ -16,8 +16,16 @@ const editor = enabled ? '/network/submit/' : '/network/write/';
 for (const page of ['', 'projects', 'news']) hasLink(page, editor);
 const joinPage = html('join');
 assert.doesNotMatch(joinPage, /<form|join-options|Preview email|join-preview|预览邮件草稿/);
-hasLink('join','/projects/');
-for (const {id} of THEMES) hasLink('join','/network/topics/' + id + '/');
+// The guide explains how to take part. Only the destination pages offer actions.
+const guide = joinPage.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1];
+assert.ok(guide);
+assert.match(guide, /<ol\b/);
+assert.match(guide, /BuzzCam/);
+assert.deepEqual(Array.from(guide.matchAll(/<a\b[^>]* href="([^"]+)"/g), match => match[1]),
+  [base + '/network/', base + '/news/#calendar']);
+assert.ok(guide.includes(enabled ? '提交项目' : '写博客'));
+assert.equal(guide.includes('审核通过'), enabled);
+assert.ok(html('news').includes('id="calendar"'));
 if (enabled) hasLink('join','/network/login/');
 for (const [page,theme] of [['hardware','hardware'],['hardware/sensors','hardware'],['applications','applications'],['network/data','data'],['news','field'],['network/events','field']]) {
   const path = theme === 'field' ? '?theme=field&scene=events' : enabled ? '?theme=' + theme : '';

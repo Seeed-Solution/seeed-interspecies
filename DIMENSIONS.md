@@ -4,7 +4,7 @@
 
 ## 参与路径
 
-参与页提供项目和主题导航。用 `join_click` 跟踪参与入口，用 `cta_click` 的 `join_explore_projects`、`project_contribute`、`community_submit` 等标识区分点击。投稿和审核结果以社区后台的状态为准。联系邮箱不代表已经投稿。
+参与页介绍如何观察、交流、投稿和参加活动。用 `join_click` 跟踪参与入口，用 `cta_click` 的 `join_community`、`join_events`、`project_contribute`、`community_submit` 等标识区分点击。投稿和审核结果以社区后台的状态为准。联系邮箱不代表已经投稿。
 
 旧版邮件表单的 `join_view`、`join_select`、`join_start`、`join_preview`、`join_copy` 和 `join_email_open` 只用于历史查询。旧链接按 `src/data/join.js` 返回对应栏目。
 
@@ -88,7 +88,7 @@
 | 项目与社区 | `projects_submit`、`project_contact`、`project_contribute`、`orgs_join`、`org_contact`、`community_write`（历史）、`community_submit`、`network_map`、`network_register`、`source_access` |
 | 应用与文档 | `applications_ideas`、`application_city`、`application_shelter`、`application_sources`、`notes_topics`、`docs_quick_start`、`docs_chapter`、`docs_literature`、`docs_paper_source`、`docs_paper_cite` |
 | 活动 | `news_highlight`、`news_keynote`、`news_upcoming`、`news_host`、`news_event_form`、`news_register`、`news_project`、`news_node` |
-| 参与与下一步 | `join_quick_start`、`join_demo_blog`、`join_band_early`、`join_submit_project`、`join_band_docs`（后三项的精简版加 `_compact`）、`join_compact_email`、`join_band_replicate_github`、`join_follow_facebook`、`join_band_topics`、`next_projects`、`next_network`、`next_application`、`next_host` |
+| 参与与下一步 | `join_community`、`join_events`、`join_band_early`、`join_submit_project`、`join_band_docs`（后三项的精简版加 `_compact`）、`join_compact_email`、`join_band_replicate_github`、`join_follow_facebook`、`join_band_topics`、`next_projects`、`next_network`、`next_application`、`next_host` |
 
 ## GA4 配置与核验
 
@@ -99,5 +99,5 @@
 - 自定义事件只传固定枚举、站点内容 ID 和必要的统计参数。页面地址仅保留路径及通过格式校验的 `utm_source`、`utm_medium`、`utm_campaign`、`utm_id`、`utm_content`、`gclid`。来源页移除查询和片段。禁止传入联系方式、草稿、搜索词、精确坐标、观测记录、完整邮件或 GitHub 投稿链接。
 
 1. 本地执行 `npm run build` 和 `npm run preview`，在开发者工具检查 `window.dataLayer`。首次加载应有一条主动发送的 `page_view`，核对标题、栏目、语言和版本。切换界面语言应新增一条 `language_switch`。
-2. 分别从地图和列表进入项目，核对 `project_click` 的来源和详情页的 `project_view`。在参与页使用测试数据，检查校验失败、生成预览、复制失败和直接点击收件人四种路径。核对事件参数中只出现约定的字段。
+2. 分别从地图和列表进入项目，核对 `project_click` 的来源和详情页的 `project_view`。从参与指南分别前往社区和活动日历，核对 `join_community` 和 `join_events`。核对事件参数中只出现约定的字段。
 3. 发布后在 GA4 实时报告或启用调试的 DebugView 核对事件。筛选或切换标签时留意重复浏览。标准报表完成处理后，手动刷新看板，核对数据日期、`errors`、各时间窗的事件数和触发会话数。

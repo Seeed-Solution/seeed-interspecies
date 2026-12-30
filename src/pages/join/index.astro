@@ -2,44 +2,49 @@
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/community/Icon.astro';
 import { ASSETS } from '../../data/images.js';
-import { THEMES } from '../../data/themes.js';
+import { introduction, example, participationPaths } from '../../data/participation-guide.js';
 import { community } from '../../lib/community-mode.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
-const photos = { wetlands: 'case-crayfish', field: 'liberia-installation' };
 ---
 <BaseLayout
-  title={{ en: 'Get started — Open Datalogger', zh: '参与 — Open Datalogger' }}
-  description={{ en: 'Pick a field project or explore a theme to share your observations.', zh: '从一个研究项目或主题出发，分享你的观测与实践。' }}
+  title={{ en: 'Get started — Open Datalogger', zh: '参与指南 — Open Datalogger' }}
+  description={introduction.lead}
   activeNav="join" contentGroup="join" joinBand="none"
 >
-  <PageHeader
-    variant="detail" photo="case-mothbox-yellowstone" photoPosition="center 55%"
-    eyebrow={{ en: 'Get started', zh: '参与 Open Datalogger' }}
-    title={{ en: 'What would you like to observe?', zh: '你想观察什么？' }}
-    lead={community.enabled ? {
-      en: 'Choose a project or theme and sign in with GitHub. You can share photos and field notes without a repository.',
-      zh: '选一个项目或主题，用 GitHub 登录后投稿。分享观测图文，无需创建仓库。',
-    } : {
-      en: 'Find a project, explore its field methods and join the conversation on GitHub Discussions.',
-      zh: '找到感兴趣的项目，了解观测方法，在 GitHub Discussions 交流。',
-    }}
-    actions={[{ href: base + '/projects/', en: 'Explore projects', zh: '探索项目', cta: 'join_explore_projects' }]}
-  />
-  <section id="join" class="bg-band-white">
+  <PageHeader variant="detail" photo="case-mothbox-yellowstone" photoPosition="center 55%" {...introduction} />
+  <section id="join" aria-labelledby="guide-title" class="bg-band-white">
     <div class="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-14">
-      <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
-        <h2 class="t-h2" data-en="Explore by theme" data-zh="按主题参与">按主题参与</h2>
-        <a href={base + '/docs/quick-start/'} class="link-go go" data-odl-cta="join_quick_start" data-en="Quick start guide" data-zh="快速上手指南">快速上手指南</a>
+      <div class="grid gap-8 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:items-center">
+        <div>
+          <p class="eyebrow mb-3" data-zh={example.label.zh} data-en={example.label.en}>{example.label.zh}</p>
+          <h2 id="guide-title" class="t-h2 text-balance mb-6" data-zh={example.title.zh} data-en={example.title.en}>{example.title.zh}</h2>
+          <Picture src={ASSETS[example.image]} widths={[360, 560, 800, 1080]} sizes="(min-width:1280px) 530px, (min-width:1024px) 43vw, 100vw"
+            formats={['webp']} class="block w-full aspect-video lg:aspect-[3/2] object-cover rounded-2xl"
+            alt={example.alt.zh} data-alt-zh={example.alt.zh} data-alt-en={example.alt.en} />
+        </div>
+        <ol class="steps" role="list">
+          {example.steps.map((step, index) => (
+            <li class="relative pl-12 pb-6 last:pb-0">
+              <span aria-hidden="true" class="step-number absolute left-0 top-0 grid size-8 place-items-center rounded-full font-display font-bold">{index + 1}</span>
+              <h3 class="t-h3" data-zh={step.title.zh} data-en={step.title.en}>{step.title.zh}</h3>
+              <p class="t-body text-ink/80 mt-2" data-zh={step.body.zh} data-en={step.body.en}>{step.body.zh}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {THEMES.map(theme => (
-          <a href={base + '/network/topics/' + theme.id + '/'} class="hover-card block min-w-0">
-            <Picture src={ASSETS[photos[theme.id] || theme.image]} widths={[280, 480, 720]} sizes="(min-width:1024px) 290px, 46vw" formats={['webp']}
-              alt="" pictureAttributes={{class:'media-zoom block rounded-2xl'}} class="w-full aspect-[3/2] object-cover" />
-            <span class="hover-title t-card go block mt-3" data-zh={theme.zh} data-en={theme.en}>{theme.zh}</span>
-          </a>
+      <div class="mt-10 sm:mt-14 grid md:grid-cols-2 bg-brand-light rounded-2xl p-6 sm:p-9">
+        {participationPaths(community.enabled).map(path => (
+          <div class="flex flex-col items-start first:pb-6 last:pt-6 last:border-t border-brand-deep/20 md:first:pb-0 md:first:pr-10 md:last:pt-0 md:last:pl-10 md:last:border-t-0 md:last:border-l">
+            <h3 class="t-h3 flex gap-3 items-center">
+              <span class="text-brand-deep"><Icon name={path.icon} size={24} /></span>
+              <span data-zh={path.title.zh} data-en={path.title.en}>{path.title.zh}</span>
+            </h3>
+            <p class="t-body text-ink/80 mt-3 mb-5" data-zh={path.body.zh} data-en={path.body.en}>{path.body.zh}</p>
+            <a class="link-go go mt-auto" href={base + path.href} data-odl-cta={path.cta} data-zh={path.link.zh} data-en={path.link.en}>{path.link.zh}</a>
+          </div>
         ))}
       </div>
     </div>
@@ -50,3 +55,14 @@ const photos = { wetlands: 'case-crayfish', field: 'liberia-installation' };
   const target = legacyJoinPath(new URLSearchParams(location.search));
   if (target) location.replace(import.meta.env.BASE_URL.replace(/\/+$/, '') + target);
 </script>
+<style>
+  .step-number { color: var(--sel-text); background: var(--color-brand-light); }
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 2rem;
+    bottom: 0;
+    border-left: 1px solid var(--color-line);
+  }
+</style>
